@@ -75,7 +75,9 @@
                             @endif
                         </td>
                         <td style="min-width: 190px;">
-                            <a href="{{ route('pelanggan.booking.receipt', $b) }}" class="btn btn-sm btn-outline-dark rounded-3 mb-1">Struk</a>
+                            @if($b->payment)
+                                <a href="{{ route('pelanggan.booking.receipt', $b) }}" class="btn btn-sm btn-outline-dark rounded-3 mb-1">Struk</a>
+                            @endif
 
                             @if(in_array($b->status, ['disetujui', 'dikonfirmasi']) && (! $b->payment || $b->payment->status_pembayaran === 'ditolak'))
                                 <a href="{{ route('pelanggan.booking.pay', $b) }}" class="btn btn-sm btn-success rounded-3 mb-1">Bayar</a>

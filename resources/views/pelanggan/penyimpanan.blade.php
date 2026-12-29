@@ -101,13 +101,14 @@
                         </button>
                     @endif
 
-                    <a href="{{ route('pelanggan.booking.receipt', $b) }}" class="btn-outline-pill">
-                        <i class="bi bi-receipt"></i> Buka Struk
-                    </a>
-
-                    <a href="{{ route('pelanggan.booking.receipt', ['booking' => $b, 'auto_print' => 1]) }}" class="btn-outline-pill" target="_blank">
-                        <i class="bi bi-file-earmark-pdf"></i> Unduh Struk
-                    </a>
+                    @if($b->payment)
+                        <a href="{{ route('pelanggan.booking.receipt', $b) }}" class="btn-outline-pill">
+                            <i class="bi bi-receipt"></i> Buka Struk
+                        </a>
+                        <a href="{{ route('pelanggan.booking.receipt', ['booking' => $b, 'auto_print' => 1]) }}" class="btn-outline-pill" target="_blank">
+                            <i class="bi bi-file-earmark-pdf"></i> Unduh Struk
+                        </a>
+                    @endif
                 </div>
             </div>
         </div>

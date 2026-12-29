@@ -3,15 +3,8 @@
 @section('title', 'Struk Booking - Prime Studio')
 
 @section('content')
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
 <style>
-    .receipt-wrapper {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        padding: 16px 0;
-    }
+    .receipt-wrapper { display: flex; flex-direction: column; align-items: center; padding: 16px 0; }
 
     .thermal-receipt {
         width: 100%;
@@ -27,7 +20,6 @@
         line-height: 1.55;
     }
 
-    /* Gerigi kertas thermal atas & bawah */
     .thermal-receipt::before,
     .thermal-receipt::after {
         content: "";
@@ -61,20 +53,9 @@
         margin-bottom: 12px;
     }
 
-    .receipt-line {
-        border: none;
-        border-top: 1.5px dashed #475569;
-        margin: 12px 0;
-        opacity: .85;
-    }
+    .receipt-line { border: none; border-top: 1.5px dashed #475569; margin: 12px 0; opacity: .85; }
 
-    .receipt-row {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        gap: 10px;
-        margin-bottom: 4px;
-    }
+    .receipt-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 4px; }
     .receipt-row .left { color: #475569; }
     .receipt-row .right { text-align: right; font-weight: 600; color: #334155; }
 
@@ -83,12 +64,8 @@
     .receipt-total-row { display: flex; justify-content: space-between; margin-bottom: 3px; color: #475569; }
     .receipt-total-row.bold { color: #334155; }
 
-    .receipt-footer {
-        font-size: 13.5px;
-        color: #475569;
-        margin-top: 12px;
-        line-height: 1.55;
-    }
+    .receipt-footer { font-size: 13.5px; color: #475569; margin-top: 12px; line-height: 1.55; }
+
     .receipt-actions {
         margin-top: 18px;
         display: flex;
@@ -149,8 +126,8 @@
 <div class="receipt-wrapper">
     <div class="thermal-receipt">
         <div class="receipt-logo">
-            <img src="{{ asset('images/logo-prime.png') }}" alt="Prime Studio"
-                 onerror="this.onerror=null;this.src='{{ asset('images/logo-prime.jpeg') }}';">
+            <img src="{{ asset('images/logo2.jpeg') }}" alt="Prime Studio"
+                 onerror="this.onerror=null;this.src='{{ asset('images/prime-studio.jpeg') }}';">
         </div>
 
         <div class="receipt-address">
@@ -228,18 +205,20 @@
     </div>
 
     <div class="receipt-actions no-print">
-        <button type="button" onclick="window.print()" class="btn-dark-pill">
-            <i class="bi bi-printer"></i> Cetak Struk
-        </button>
-        <button type="button" onclick="window.print()" class="btn-outline-pill">
-            <i class="bi bi-file-earmark-pdf"></i> Unduh PDF
-        </button>
-
         @if(Auth::user()->isAdmin())
+            <button type="button" onclick="window.print()" class="btn-dark-pill">
+                <i class="bi bi-printer"></i> Cetak Struk
+            </button>
+            <button type="button" onclick="window.print()" class="btn-outline-pill">
+                <i class="bi bi-file-earmark-pdf"></i> Unduh PDF
+            </button>
             <a href="{{ route('admin.bookings.index') }}" class="btn-outline-pill">
-                <i class="bi bi-arrow-left"></i> Kembali
+                <i class="bi bi-arrow-left"></i> Kembali ke Admin
             </a>
         @else
+            <button type="button" onclick="window.print()" class="btn-dark-pill">
+                <i class="bi bi-file-earmark-pdf"></i> Unduh Struk (PDF)
+            </button>
             <a href="{{ route('pelanggan.booking.index') }}" class="btn-outline-pill">
                 <i class="bi bi-arrow-left"></i> Kembali
             </a>

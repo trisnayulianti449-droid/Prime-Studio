@@ -20,8 +20,8 @@ Route::get('/', function () {
             ? redirect()->route('admin.dashboard')
             : redirect()->route('pelanggan.dashboard');
     }
-    return redirect()->route('login');
-});
+    return view('landing');
+})->name('landing');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -47,7 +47,6 @@ Route::middleware('auth')->group(function () {
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
         Route::get('/notifications', [AdminDashboardController::class, 'notifications'])->name('notifications.index');
 
-        // Kelola Booking
         Route::get('/bookings', [AdminBookingController::class, 'index'])->name('bookings.index');
         Route::get('/bookings/{booking}', [AdminBookingController::class, 'show'])->name('bookings.show');
         Route::post('/bookings/{booking}/approve', [AdminBookingController::class, 'approve'])->name('bookings.approve');
@@ -57,30 +56,23 @@ Route::middleware('auth')->group(function () {
         Route::post('/payments/{payment}/confirm', [AdminBookingController::class, 'confirmPayment'])->name('payments.confirm');
         Route::post('/payments/{payment}/reject', [AdminBookingController::class, 'rejectPayment'])->name('payments.reject');
 
-        // Jadwal Blokir
         Route::get('/blocked-schedules', [AdminBookingController::class, 'blockedIndex'])->name('blocked.index');
         Route::post('/blocked-schedules', [AdminBookingController::class, 'blockedStore'])->name('blocked.store');
         Route::delete('/blocked-schedules/{blockedSchedule}', [AdminBookingController::class, 'blockedDestroy'])->name('blocked.destroy');
 
-        // CRUD Layanan
         Route::resource('/services', AdminServiceController::class)->except(['show']);
-
-        // CRUD Paket Foto
         Route::resource('/packages', AdminPackageController::class)->except(['show']);
 
-        // Penyimpanan Foto
         Route::get('/photos', [AdminPhotoController::class, 'index'])->name('photos.index');
         Route::get('/photos/{booking}', [AdminPhotoController::class, 'show'])->name('photos.show');
         Route::post('/photos/{booking}', [AdminPhotoController::class, 'store'])->name('photos.store');
         Route::post('/photos/{booking}/status', [AdminPhotoController::class, 'updateStatus'])->name('photos.updateStatus');
         Route::delete('/photos/{photo}', [AdminPhotoController::class, 'destroy'])->name('photos.destroy');
 
-        // Transaksi Pembayaran
         Route::get('/payments', [AdminPaymentController::class, 'index'])->name('payments.index');
         Route::post('/payments/booking/{booking}/cash', [AdminPaymentController::class, 'recordCash'])->name('payments.cash');
         Route::get('/transactions/history', [AdminPaymentController::class, 'history'])->name('transactions.history');
 
-        // Laporan Keuangan
         Route::get('/reports', [AdminPaymentController::class, 'report'])->name('reports.index');
         Route::get('/reports/export-csv', [AdminPaymentController::class, 'exportCsv'])->name('reports.csv');
     });

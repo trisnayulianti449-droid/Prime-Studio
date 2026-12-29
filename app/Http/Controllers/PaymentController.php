@@ -91,6 +91,13 @@ class PaymentController extends Controller
         }
 
         $booking->load(['user', 'service', 'bookingServices', 'payment']);
+
+        // Pelanggan hanya bisa melihat struk jika sudah melakukan pembayaran
+        if (! $user->isAdmin() && ! $booking->payment) {
+            return redirect()->route('pelanggan.booking.index')
+                ->withErrors(['struk' => 'Struk belum tersedia. Silakan lakukan pembayaran terlebih dahulu.']);
+        }
+
         return view('pelanggan.receipt', compact('booking'));
     }
 
