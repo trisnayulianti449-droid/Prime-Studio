@@ -14,94 +14,122 @@ use App\Http\Controllers\PhotoController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
+// ================= HALAMAN UTAMA =================
 Route::get('/', function () {
     if (Auth::check()) {
         return Auth::user()->role === 'admin'
             ? redirect()->route('admin.dashboard')
             : redirect()->route('pelanggan.dashboard');
     }
-    return view('landing');
-});
 
+    return view('landing');
+})->name('landing');
+
+
+// ================= AUTHENTICATION =================
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.process');
+
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register'])->name('register.process');
 });
 
+
+// ================= ROUTE AUTH =================
 Route::middleware('auth')->group(function () {
+
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
     Route::get('/payments/{payment}/bukti', [PaymentController::class, 'showBukti'])->name('payments.bukti');
-    Route::get('/photos/{photo}/download', [PhotoController::class, 'download'])->middleware('signed')->name('photos.download');
 
+    Route::get('/photos/{photo}/download', [PhotoController::class, 'download'])
+        ->middleware('signed')
+        ->name('photos.download');
+
+    // NOTIFICATIONS
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
     Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.readAll');
 
-    Route::get('/bookings/{booking}/struk', [PaymentController::class, 'receipt'])->name('pelanggan.booking.receipt');
+    // RECEIPT
+    Route::get('/bookings/{booking}/struk', [PaymentController::class, 'receipt'])
+        ->name('pelanggan.booking.receipt');
+
 
     // ================= ADMIN =================
-    Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
-        Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
-        Route::get('/notifications', [AdminDashboardController::class, 'notifications'])->name('notifications.index');
+    Route::middleware('role:admin')
+        ->prefix('admin')
+        ->name('admin.')
+        ->group(function () {
 
-        // Kelola Booking
-        Route::get('/bookings', [AdminBookingController::class, 'index'])->name('bookings.index');
-        Route::get('/bookings/{booking}', [AdminBookingController::class, 'show'])->name('bookings.show');
-        Route::post('/bookings/{booking}/approve', [AdminBookingController::class, 'approve'])->name('bookings.approve');
-        Route::post('/bookings/{booking}/reject', [AdminBookingController::class, 'reject'])->name('bookings.reject');
-        Route::post('/bookings/{booking}/status', [AdminBookingController::class, 'updateStatus'])->name('bookings.status');
+            // DASHBOARD
+            Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+            Route::get('/notifications', [AdminDashboardController::class, 'notifications'])->name('notifications.index');
 
-        Route::post('/payments/{payment}/confirm', [AdminBookingController::class, 'confirmPayment'])->name('payments.confirm');
-        Route::post('/payments/{payment}/reject', [AdminBookingController::class, 'rejectPayment'])->name('payments.reject');
+            // BOOKING
+            Route::get('/bookings', [AdminBookingController::class, 'index'])->name('bookings.index');
+            Route::get('/bookings/{booking}', [AdminBookingController::class, 'show'])->name('bookings.show');
+            Route::post('/bookings/{booking}/approve', [AdminBookingController::class, 'approve'])->name('bookings.approve');
+            Route::post('/bookings/{booking}/reject', [AdminBookingController::class, 'reject'])->name('bookings.reject');
+            Route::post('/bookings/{booking}/status', [AdminBookingController::class, 'updateStatus'])->name('bookings.status');
 
-        // Jadwal Blokir
-        Route::get('/blocked-schedules', [AdminBookingController::class, 'blockedIndex'])->name('blocked.index');
-        Route::post('/blocked-schedules', [AdminBookingController::class, 'blockedStore'])->name('blocked.store');
-        Route::delete('/blocked-schedules/{blockedSchedule}', [AdminBookingController::class, 'blockedDestroy'])->name('blocked.destroy');
+            // PAYMENT
+            Route::post('/payments/{payment}/confirm', [AdminBookingController::class, 'confirmPayment'])->name('payments.confirm');
+            Route::post('/payments/{payment}/reject', [AdminBookingController::class, 'rejectPayment'])->name('payments.reject');
 
-        // CRUD Layanan
-        Route::resource('/services', AdminServiceController::class)->except(['show']);
+            // BLOCKED SCHEDULES
+            Route::get('/blocked-schedules', [AdminBookingController::class, 'blockedIndex'])->name('blocked.index');
+            Route::post('/blocked-schedules', [AdminBookingController::class, 'blockedStore'])->name('blocked.store');
+            Route::delete('/blocked-schedules/{blockedSchedule}', [AdminBookingController::class, 'blockedDestroy'])->name('blocked.destroy');
 
-        // CRUD Paket Foto
-        Route::resource('/packages', AdminPackageController::class)->except(['show']);
+            // SERVICES & PACKAGES
+            Route::resource('/services', AdminServiceController::class)->except(['show']);
+            Route::resource('/packages', AdminPackageController::class)->except(['show']);
 
-        // Penyimpanan Foto
-        Route::get('/photos', [AdminPhotoController::class, 'index'])->name('photos.index');
-        Route::get('/photos/{booking}', [AdminPhotoController::class, 'show'])->name('photos.show');
-        Route::post('/photos/{booking}', [AdminPhotoController::class, 'store'])->name('photos.store');
-        Route::post('/photos/{booking}/status', [AdminPhotoController::class, 'updateStatus'])->name('photos.updateStatus');
-        Route::delete('/photos/{photo}', [AdminPhotoController::class, 'destroy'])->name('photos.destroy');
+            // PHOTOS
+            Route::get('/photos', [AdminPhotoController::class, 'index'])->name('photos.index');
+            Route::get('/photos/{booking}', [AdminPhotoController::class, 'show'])->name('photos.show');
+            Route::post('/photos/{booking}', [AdminPhotoController::class, 'store'])->name('photos.store');
+            Route::post('/photos/{booking}/status', [AdminPhotoController::class, 'updateStatus'])->name('photos.updateStatus');
+            Route::delete('/photos/{photo}', [AdminPhotoController::class, 'destroy'])->name('photos.destroy');
 
-        // Transaksi Pembayaran
-        Route::get('/payments', [AdminPaymentController::class, 'index'])->name('payments.index');
-        Route::post('/payments/booking/{booking}/cash', [AdminPaymentController::class, 'recordCash'])->name('payments.cash');
-        Route::get('/transactions/history', [AdminPaymentController::class, 'history'])->name('transactions.history');
+            // TRANSACTIONS
+            Route::get('/payments', [AdminPaymentController::class, 'index'])->name('payments.index');
+            Route::post('/payments/booking/{booking}/cash', [AdminPaymentController::class, 'recordCash'])->name('payments.cash');
+            Route::get('/transactions/history', [AdminPaymentController::class, 'history'])->name('transactions.history');
 
-        // Laporan Keuangan
-        Route::get('/reports', [AdminPaymentController::class, 'report'])->name('reports.index');
-        Route::get('/reports/export-csv', [AdminPaymentController::class, 'exportCsv'])->name('reports.csv');
-    });
+            // REPORTS
+            Route::get('/reports', [AdminPaymentController::class, 'report'])->name('reports.index');
+            Route::get('/reports/export-csv', [AdminPaymentController::class, 'exportCsv'])->name('reports.csv');
+        });
+
 
     // ================= PELANGGAN =================
-    Route::middleware('role:pelanggan')->prefix('pelanggan')->group(function () {
-        Route::get('/dashboard', [BookingController::class, 'dashboard'])->name('pelanggan.dashboard');
-        Route::get('/profil', [BookingController::class, 'profil'])->name('pelanggan.profil');
-        Route::get('/layanan', [BookingController::class, 'layanan'])->name('pelanggan.layanan');
-        Route::get('/galeri', [BookingController::class, 'galeri'])->name('pelanggan.galeri');
+    Route::middleware('role:pelanggan')
+        ->prefix('pelanggan')
+        ->group(function () {
 
-        Route::get('/booking/create', [BookingController::class, 'create'])->name('pelanggan.booking.create');
-        Route::post('/booking', [BookingController::class, 'store'])->name('pelanggan.booking.store');
-        Route::get('/booking', [BookingController::class, 'index'])->name('pelanggan.booking.index');
+            // DASHBOARD
+            Route::get('/dashboard', [BookingController::class, 'dashboard'])->name('pelanggan.dashboard');
+            Route::get('/profil', [BookingController::class, 'profil'])->name('pelanggan.profil');
+            Route::get('/layanan', [BookingController::class, 'layanan'])->name('pelanggan.layanan');
+            Route::get('/galeri', [BookingController::class, 'galeri'])->name('pelanggan.galeri');
 
-        Route::get('/booking/{booking}/bayar', [PaymentController::class, 'create'])->name('pelanggan.booking.pay');
-        Route::post('/booking/{booking}/bayar', [PaymentController::class, 'store'])->name('pelanggan.booking.pay.store');
+            // BOOKING
+            Route::get('/booking/create', [BookingController::class, 'create'])->name('pelanggan.booking.create');
+            Route::post('/booking', [BookingController::class, 'store'])->name('pelanggan.booking.store');
+            Route::get('/booking', [BookingController::class, 'index'])->name('pelanggan.booking.index');
 
-        Route::get('/booking/{booking}/photos', [BookingController::class, 'photos'])->name('pelanggan.booking.photos');
-        Route::post('/booking/{booking}/penyerahan', [BookingController::class, 'updatePenyerahan'])->name('pelanggan.booking.penyerahan');
+            // PAYMENT
+            Route::get('/booking/{booking}/bayar', [PaymentController::class, 'create'])->name('pelanggan.booking.pay');
+            Route::post('/booking/{booking}/bayar', [PaymentController::class, 'store'])->name('pelanggan.booking.pay.store');
 
-        Route::get('/penyimpanan', [BookingController::class, 'penyimpanan'])->name('pelanggan.penyimpanan');
-    });
+            // PHOTOS
+            Route::get('/booking/{booking}/photos', [BookingController::class, 'photos'])->name('pelanggan.booking.photos');
+            Route::post('/booking/{booking}/penyerahan', [BookingController::class, 'updatePenyerahan'])->name('pelanggan.booking.penyerahan');
+
+            // PHOTO STORAGE
+            Route::get('/penyimpanan', [BookingController::class, 'penyimpanan'])->name('pelanggan.penyimpanan');
+        });
 });
