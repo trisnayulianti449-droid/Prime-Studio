@@ -4,7 +4,6 @@
 
 @section('content')
 <style>
-    /* ================= HERO ================= */
     .hero-wrap {
         position: relative;
         background: linear-gradient(120deg, #eff6ff 0%, #f0fdfa 55%, #ffffff 100%);
@@ -15,266 +14,100 @@
         box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
         min-height: 260px;
     }
-    .hero-content {
-        position: relative;
-        z-index: 2;
-        padding: 34px 30px;
-        max-width: 560px;
-    }
-    .hero-eyebrow {
-        font-size: .72rem;
-        font-weight: 700;
-        letter-spacing: 1.2px;
-        text-transform: uppercase;
-        color: #0284c7;
-        margin-bottom: 6px;
-    }
-    .hero-title-big {
-        font-size: 2.2rem;
-        font-weight: 800;
-        line-height: 1.12;
-        color: #0f172a;
-        margin-bottom: 14px;
-    }
+    .hero-content { position: relative; z-index: 2; padding: 34px 30px; max-width: 560px; }
+    .hero-eyebrow { font-size: .72rem; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #0284c7; margin-bottom: 6px; }
+    .hero-title-big { font-size: 2.2rem; font-weight: 800; line-height: 1.12; color: #0f172a; margin-bottom: 14px; }
     .welcome-chip {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        background: #ffffff;
-        border: 1px solid #bae6fd;
-        color: #0369a1;
-        font-size: .8rem;
-        font-weight: 700;
-        padding: 5px 11px;
-        border-radius: 999px;
-        margin-bottom: 12px;
+        display: inline-flex; align-items: center; gap: 6px;
+        background: #ffffff; border: 1px solid #bae6fd; color: #0369a1;
+        font-size: .8rem; font-weight: 700; padding: 5px 11px;
+        border-radius: 999px; margin-bottom: 12px;
         box-shadow: 0 2px 6px rgba(2, 132, 199, 0.08);
     }
-    .hero-sub {
-        color: #475569;
-        font-size: .92rem;
-        line-height: 1.6;
-        margin-bottom: 0;
-    }
+    .hero-sub { color: #475569; font-size: .92rem; line-height: 1.6; margin-bottom: 0; }
 
-    /* FOTO HERO */
     .hero-photo {
-        position: absolute;
-        right: 0;
-        top: 0;
-        bottom: 0;
-        width: 55%;
-        z-index: 1;
-        overflow: hidden;
-        border-radius: 0 22px 22px 0;
+        position: absolute; right: 0; top: 0; bottom: 0; width: 55%; z-index: 1;
+        overflow: hidden; border-radius: 0 22px 22px 0;
     }
-    .hero-photo img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        object-position: center;
-        display: block;
-    }
+    .hero-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
     .hero-photo::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(90deg, #ffffff 0%, rgba(255,255,255,0.85) 12%, rgba(255,255,255,0) 40%);
-        z-index: 2;
-        pointer-events: none;
+        content: ""; position: absolute; inset: 0;
+        background: linear-gradient(90deg, #ffffff 0%, rgba(255,255,255,.85) 12%, rgba(255,255,255,0) 40%);
+        z-index: 2; pointer-events: none;
     }
 
-    /* ================= STAT CARDS ================= */
     .stat-card {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 16px;
-        padding: 16px 18px;
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        height: 100%;
-        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03);
-        transition: .2s;
+        background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px;
+        padding: 16px 18px; display: flex; align-items: center; gap: 14px;
+        height: 100%; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03); transition: .2s;
     }
-    .stat-card:hover {
-        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.07);
-        transform: translateY(-2px);
-    }
+    .stat-card:hover { box-shadow: 0 8px 20px rgba(15, 23, 42, 0.07); transform: translateY(-2px); }
     .stat-icon {
-        width: 48px;
-        height: 48px;
-        border-radius: 14px;
-        background: #e0f2fe;
-        color: #0284c7;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.35rem;
-        flex-shrink: 0;
+        width: 48px; height: 48px; border-radius: 14px; background: #e0f2fe; color: #0284c7;
+        display: inline-flex; align-items: center; justify-content: center; font-size: 1.35rem; flex-shrink: 0;
     }
     .stat-icon.green { background: #dcfce7; color: #16a34a; }
     .stat-icon.teal { background: #ccfbf1; color: #0d9488; }
     .stat-num { font-size: 1.65rem; font-weight: 800; line-height: 1.1; color: #0f172a; }
     .stat-label { font-size: .8rem; color: #64748b; font-weight: 600; }
 
-    /* ================= INFO CARDS ================= */
     .info-card {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 18px;
-        padding: 22px;
-        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03);
-        display: flex;
-        flex-direction: column;
-        height: 100%;
+        background: #ffffff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 22px;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03); display: flex; flex-direction: column; height: 100%;
     }
-    .info-eyebrow {
-        font-size: .7rem;
-        font-weight: 700;
-        letter-spacing: 1px;
-        text-transform: uppercase;
-        color: #0284c7;
-        margin-bottom: 6px;
-    }
+    .info-eyebrow { font-size: .7rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #0284c7; margin-bottom: 6px; }
     .about-thumb {
-        width: 110px;
-        height: 110px;
-        border-radius: 16px;
-        overflow: hidden;
-        background: #f1f5f9;
-        border: 1px solid #e2e8f0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-        padding: 6px;
+        width: 110px; height: 110px; border-radius: 16px; overflow: hidden;
+        background: #f1f5f9; border: 1px solid #e2e8f0;
+        display: flex; align-items: center; justify-content: center; flex-shrink: 0; padding: 6px;
     }
-    .about-thumb img {
-        max-width: 100%;
-        max-height: 100%;
-        width: auto;
-        height: auto;
-        object-fit: contain;
-        display: block;
-    }
+    .about-thumb img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; display: block; }
     .btn-more {
-        background: #ffffff;
-        color: #0284c7;
-        border: 1.5px solid #bae6fd;
-        border-radius: 999px;
-        padding: 7px 16px;
-        font-weight: 700;
-        font-size: .8rem;
-        text-decoration: none;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        transition: .2s;
+        background: #ffffff; color: #0284c7; border: 1.5px solid #bae6fd; border-radius: 999px;
+        padding: 7px 16px; font-weight: 700; font-size: .8rem; text-decoration: none;
+        display: inline-flex; align-items: center; gap: 6px; transition: .2s;
     }
     .btn-more:hover { background: #e0f2fe; color: #0369a1; }
 
-    /* Keunggulan: 4 kolom mengisi tinggi kartu tanpa ruang kosong */
-    .feature-grid {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 10px;
-        margin-top: 16px;
-        flex: 1;
-        align-items: stretch;
-    }
+    .feature-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 16px; flex: 1; align-items: stretch; }
     .feature-item {
-        text-align: center;
-        padding: 14px 8px;
-        border-radius: 14px;
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        transition: .2s;
+        text-align: center; padding: 14px 8px; border-radius: 14px; background: #f8fafc;
+        border: 1px solid #e2e8f0; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 8px; transition: .2s;
     }
-    .feature-item:hover {
-        background: #f0fdfa;
-        border-color: #99f6e4;
-        transform: translateY(-2px);
-    }
+    .feature-item:hover { background: #f0fdfa; border-color: #99f6e4; transform: translateY(-2px); }
     .feature-icon {
-        width: 48px;
-        height: 48px;
-        border-radius: 50%;
-        background: #e0f2fe;
-        color: #0284c7;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.2rem;
+        width: 48px; height: 48px; border-radius: 50%; background: #e0f2fe; color: #0284c7;
+        display: inline-flex; align-items: center; justify-content: center; font-size: 1.2rem;
     }
-    .feature-title {
-        font-weight: 700;
-        font-size: .8rem;
-        color: #0f172a;
-        line-height: 1.3;
-    }
+    .feature-title { font-weight: 700; font-size: .8rem; color: #0f172a; line-height: 1.3; }
 
-    /* ================= PORTOFOLIO ================= */
     .portfolio-frame {
-        width: 100%;
-        aspect-ratio: 4 / 3;
-        background: #f8fafc;
-        border-bottom: 1px solid #e2e8f0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 10px;
-        overflow: hidden;
+        width: 100%; aspect-ratio: 4 / 3; background: #f8fafc; border-bottom: 1px solid #e2e8f0;
+        display: flex; align-items: center; justify-content: center; padding: 10px; overflow: hidden;
     }
     .portfolio-frame img {
-        max-width: 100%;
-        max-height: 100%;
-        width: auto;
-        height: auto;
-        object-fit: contain;
-        display: block;
-        border-radius: 8px;
-        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
-        transition: transform .25s ease;
+        max-width: 100%; max-height: 100%; width: auto; height: auto;
+        object-fit: contain; display: block; border-radius: 8px;
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12); transition: transform .25s ease;
     }
     .portfolio-frame:hover img { transform: scale(1.02); }
     .portfolio-card-title { font-weight: 700; font-size: .92rem; color: #0f172a; line-height: 1.35; }
 
-    /* Kontak strip */
     .contact-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
     .contact-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        color: #334155;
-        font-size: .78rem;
-        font-weight: 600;
-        padding: 6px 11px;
-        border-radius: 9px;
-        text-decoration: none;
-        transition: .2s;
+        display: inline-flex; align-items: center; gap: 6px; background: #f8fafc;
+        border: 1px solid #e2e8f0; color: #334155; font-size: .78rem; font-weight: 600;
+        padding: 6px 11px; border-radius: 9px; text-decoration: none; transition: .2s;
     }
     .contact-pill:hover { background: #f0fdfa; border-color: #99f6e4; color: #0f766e; }
     .contact-pill i { color: #0d9488; }
 
     @media (max-width: 991.98px) {
         .hero-wrap { display: flex; flex-direction: column; }
-        .hero-photo {
-            position: relative;
-            width: 100%;
-            height: 240px;
-            border-radius: 0 0 22px 22px;
-        }
-        .hero-photo::before {
-            background: linear-gradient(180deg, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0) 40%);
-        }
+        .hero-photo { position: relative; width: 100%; height: 240px; border-radius: 0 0 22px 22px; }
+        .hero-photo::before { background: linear-gradient(180deg, rgba(255,255,255,.85) 0%, rgba(255,255,255,0) 40%); }
         .hero-content { max-width: 100%; }
     }
     @media (max-width: 767.98px) {
@@ -283,23 +116,19 @@
     }
 </style>
 
-{{-- ================= HERO ================= --}}
+{{-- HERO --}}
 <div class="hero-wrap">
     <div class="hero-photo">
-        <img src="{{ asset('images/foto-foto.jpeg') }}?v={{ time() }}"
-             alt="Prime Studio"
+        <img src="{{ asset('images/foto-foto.jpeg') }}?v={{ time() }}" alt="Prime Studio"
              onerror="this.onerror=null;this.src='{{ asset('images/prime-studio.jpeg') }}';">
     </div>
-
     <div class="hero-content">
         <div class="hero-eyebrow">Momenmu, Ceritamu.</div>
         <h1 class="hero-title-big">Abadikan Momen Terbaikmu</h1>
-
         <div class="welcome-chip">
             <i class="bi bi-person-check-fill"></i>
             Selamat datang, {{ Auth::user()->name }}!
         </div>
-
         <p class="hero-sub">
             Wujudkan momen berharga bersama Prime Studio dengan layanan fotografi profesional
             — Prewedding, Keluarga/Wisuda, Maternity, Grup, dan Personal/Profile.
@@ -307,7 +136,7 @@
     </div>
 </div>
 
-{{-- ================= RINGKASAN BOOKING ================= --}}
+{{-- RINGKASAN BOOKING --}}
 <div class="row g-3 mb-4">
     <div class="col-md-4">
         <div class="stat-card">
@@ -338,16 +167,15 @@
     </div>
 </div>
 
-{{-- ================= TENTANG + KEUNGGULAN ================= --}}
+{{-- TENTANG + KEUNGGULAN --}}
 <div class="row g-3 mb-4">
     <div class="col-lg-6">
         <div class="info-card">
             <div class="info-eyebrow">Tentang Prime Studio</div>
             <div class="d-flex gap-3 align-items-center">
                 <div class="about-thumb">
-                    <img src="{{ asset('images/logo-prime.jpeg') }}?v={{ time() }}"
-                         alt="Prime Studio"
-                         onerror="this.onerror=null;this.src='{{ asset('images/logo-prime.jpeg') }}';">
+                    <img src="{{ asset('images/logo2.jpeg') }}?v={{ time() }}" alt="Prime Studio"
+                         onerror="this.onerror=null;this.src='{{ asset('images/prime-studio.jpeg') }}';">
                 </div>
                 <div>
                     <h5 class="fw-bold mb-2">Prime Studio Photography</h5>
@@ -383,7 +211,6 @@
         <div class="info-card">
             <div class="info-eyebrow">Keunggulan Kami</div>
             <h5 class="fw-bold mb-0">Mengapa Memilih Prime Studio</h5>
-
             <div class="feature-grid">
                 <div class="feature-item">
                     <div class="feature-icon"><i class="bi bi-camera-reels"></i></div>
@@ -406,7 +233,7 @@
     </div>
 </div>
 
-{{-- ================= GALERI PORTOFOLIO ================= --}}
+{{-- GALERI PORTOFOLIO --}}
 <div class="panel-card mb-4">
     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
         <div>
@@ -423,8 +250,7 @@
             <div class="photo-card h-100">
                 <a href="{{ asset($item['image']) }}" target="_blank" class="text-decoration-none">
                     <div class="portfolio-frame">
-                        <img src="{{ asset($item['image']) }}"
-                             alt="{{ $item['title'] }}"
+                        <img src="{{ asset($item['image']) }}" alt="{{ $item['title'] }}"
                              onerror="this.onerror=null;this.src='{{ asset('images/prime-studio.jpeg') }}';">
                     </div>
                 </a>
@@ -438,7 +264,7 @@
     </div>
 </div>
 
-{{-- ================= BOOKING TERAKHIR ================= --}}
+{{-- BOOKING TERAKHIR --}}
 <div class="panel-card">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <div>
@@ -482,7 +308,9 @@
                         @endif
                     </div>
                     <div class="d-flex flex-wrap gap-2">
-                        <a href="{{ route('pelanggan.booking.receipt', $b) }}" class="btn btn-sm btn-outline-dark rounded-3">Struk</a>
+                        @if($b->payment)
+                            <a href="{{ route('pelanggan.booking.receipt', $b) }}" class="btn btn-sm btn-outline-dark rounded-3">Struk</a>
+                        @endif
                         @if(in_array($b->status, ['disetujui', 'dikonfirmasi', 'diproses', 'foto_siap', 'selesai']))
                             <a href="{{ route('pelanggan.booking.photos', $b) }}" class="btn btn-sm btn-dark rounded-3">
                                 Lihat Foto ({{ $b->photos->count() }})

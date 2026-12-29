@@ -20,7 +20,7 @@ Route::get('/', function () {
             ? redirect()->route('admin.dashboard')
             : redirect()->route('pelanggan.dashboard');
     }
-    return redirect()->route('login');
+    return view('landing');
 });
 
 Route::middleware('guest')->group(function () {

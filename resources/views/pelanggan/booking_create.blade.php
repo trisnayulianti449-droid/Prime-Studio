@@ -129,6 +129,58 @@
         font-size: 1.5rem;
         letter-spacing: -.3px;
     }
+
+    /* Kalender Interaktif */
+    .cal-day {
+        position: relative;
+        aspect-ratio: 1/1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        font-size: .9rem;
+        cursor: pointer;
+        background: #f8fafc;
+        color: #0f172a;
+        user-select: none;
+        transition: .15s;
+    }
+    .cal-day:hover {
+        background: #e2e8f0;
+    }
+    .cal-day.muted {
+        opacity: .3;
+        cursor: default;
+        pointer-events: none;
+    }
+    .cal-day.has-booking::after {
+        content: '';
+        position: absolute;
+        bottom: 4px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #0ea5e9;
+    }
+    .cal-day.blocked::after {
+        content: '';
+        position: absolute;
+        bottom: 4px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #ec4899;
+    }
+    .cal-day.selected {
+        outline: 2px solid #0d9488;
+        background: #ccfbf1;
+        color: #0f766e;
+        font-weight: 700;
+    }
 </style>
 
 <div class="panel-card">
@@ -138,19 +190,63 @@
         Pilih layanan, centang paket foto, isi data pelanggan dan jadwal pemotretan. Booking baru akan berstatus <strong>Menunggu Persetujuan</strong>.
     </p>
 
+    {{-- KALENDER + PANEL JADWAL --}}
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <button type="button" class="btn btn-sm btn-light" id="prevMonth">&lt;</button>
+                    <h6 class="fw-bold mb-0" id="calTitle">—</h6>
+                    <button type="button" class="btn btn-sm btn-light" id="nextMonth">&gt;</button>
+                </div>
+                <div class="d-grid" style="grid-template-columns:repeat(7,1fr); gap:4px; text-align:center;">
+                    <div class="small text-muted">Min</div>
+                    <div class="small text-muted">Sen</div>
+                    <div class="small text-muted">Sel</div>
+                    <div class="small text-muted">Rab</div>
+                    <div class="small text-muted">Kam</div>
+                    <div class="small text-muted">Jum</div>
+                    <div class="small text-muted">Sab</div>
+                </div>
+                <div id="calGrid" class="d-grid mt-1" style="grid-template-columns:repeat(7,1fr); gap:4px;"></div>
+                <div class="d-flex flex-wrap gap-3 mt-3 small text-muted">
+                    <span><span class="d-inline-block rounded-circle" style="width:8px;height:8px;background:#0ea5e9;"></span> Ada booking aktif</span>
+                    <span><span class="d-inline-block rounded-circle" style="width:8px;height:8px;background:#ec4899;"></span> Diblokir admin</span>
+                    <span><span class="d-inline-block rounded-circle" style="width:8px;height:8px;background:#0d9488;"></span> Tanggal dipilih</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                <div class="text-teal small fw-bold text-uppercase mb-1">Jadwal Terpakai</div>
+                <h6 class="fw-bold mb-2">Booking Aktif & Blokir</h6>
+                <div class="text-muted small mb-3" id="jadwalTerpakaiSubtitle">
+                    Pilih tanggal di kalender untuk melihat jadwal terpakai.
+                </div>
+                <div id="jadwalTerpakaiList"></div>
+            </div>
+        </div>
+    </div>
+
     @if($blockedSchedules->isNotEmpty())
         <div class="alert alert-warning">
             <strong>Jadwal yang diblokir admin:</strong>
             <ul class="mb-0 small">
                 @foreach($blockedSchedules as $bs)
                     <li>
-                        {{ $bs->tanggal }}
-                        @if($bs->waktu_mulai && $bs->waktu_selesai)
-                            ({{ substr($bs->waktu_mulai, 0, 5) }} – {{ substr($bs->waktu_selesai, 0, 5) }})
+                        {{ $bs['tanggal'] ?? ($bs->tanggal ?? '-') }}
+                        @php
+                            $wm = is_array($bs) ? ($bs['waktu_mulai'] ?? null) : ($bs->waktu_mulai ?? null);
+                            $ws = is_array($bs) ? ($bs['waktu_selesai'] ?? null) : ($bs->waktu_selesai ?? null);
+                            $al = is_array($bs) ? ($bs['alasan'] ?? null) : ($bs->alasan ?? null);
+                        @endphp
+                        @if($wm && $ws)
+                            ({{ substr($wm, 0, 5) }} – {{ substr($ws, 0, 5) }})
                         @else
                             (Seharian)
                         @endif
-                        — {{ $bs->alasan ?? 'Tanpa alasan' }}
+                        — {{ $al ?? 'Tanpa alasan' }}
                     </li>
                 @endforeach
             </ul>
@@ -196,11 +292,15 @@
         <div class="row g-3 mb-4">
             <div class="col-md-4">
                 <label class="form-label">Tanggal Pemotretan</label>
-                <input type="date" name="tanggal_booking" value="{{ old('tanggal_booking') }}" min="{{ date('Y-m-d') }}" class="form-control" required>
+                <input type="date" name="tanggal_booking" id="tanggal_booking"
+                       value="{{ old('tanggal_booking') }}" min="{{ date('Y-m-d') }}"
+                       class="form-control" required>
             </div>
             <div class="col-md-4">
                 <label class="form-label">Waktu / Jam</label>
-                <input type="time" name="waktu_booking" value="{{ old('waktu_booking') }}" class="form-control" required>
+                <select name="waktu_booking" id="waktu_booking" class="form-select" required>
+                    <option value="">-- Pilih Jam --</option>
+                </select>
             </div>
             <div class="col-md-4">
                 <label class="form-label">Metode Pembayaran</label>
@@ -300,6 +400,7 @@
 </div>
 
 <script>
+    // ==== LOGIKA PAKET ====
     document.getElementById('layananSelect').addEventListener('change', function () {
         window.location.href = "{{ route('pelanggan.booking.create') }}?layanan=" + encodeURIComponent(this.value);
     });
@@ -334,6 +435,214 @@
             el.addEventListener('input', hitungTotal);
         });
         hitungTotal();
+    });
+</script>
+
+<script>
+    // ==== KALENDER & JADWAL TERPAKAI ====
+    const bookedSchedules  = @json($bookedSchedules ?? []);
+    const blockedSchedules = @json($blockedSchedules ?? []);
+    const JAM_OPERASIONAL  = ['09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00'];
+
+    let currentMonth = new Date().getMonth();
+    let currentYear  = new Date().getFullYear();
+    let selectedDate = document.getElementById('tanggal_booking')?.value || '';
+
+    function pad(n){ return String(n).padStart(2,'0'); }
+    function formatDate(y,m,d){ return `${y}-${pad(m+1)}-${pad(d)}`; }
+
+    function hasActiveBooking(tgl){
+        return bookedSchedules.some(b => b.tanggal === tgl);
+    }
+
+    function hasAnyBlocked(tgl){
+        return blockedSchedules.some(b => b.tanggal === tgl);
+    }
+
+    function isBlockedFullDay(tgl){
+        return blockedSchedules.some(b => b.tanggal === tgl && (!b.waktu_mulai || !b.waktu_selesai));
+    }
+
+    function getJamTerisi(tgl){
+        const terisi = [];
+        bookedSchedules.filter(b => b.tanggal === tgl).forEach(b => {
+            terisi.push({
+                jam: b.waktu,
+                tipe: 'booking',
+                info: (b.layanan || 'Booking') + ' (' + (b.kode || '-') + ')'
+            });
+        });
+        blockedSchedules.filter(b => b.tanggal === tgl && b.waktu_mulai && b.waktu_selesai).forEach(b => {
+            JAM_OPERASIONAL.forEach(jam => {
+                if (jam >= b.waktu_mulai && jam <= b.waktu_selesai) {
+                    terisi.push({
+                        jam: jam,
+                        tipe: 'blokir',
+                        info: b.alasan || 'Diblokir admin'
+                    });
+                }
+            });
+        });
+        return terisi;
+    }
+
+    function renderCalendar(){
+        const grid = document.getElementById('calGrid');
+        const title = document.getElementById('calTitle');
+        const monthNames = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+        title.textContent = monthNames[currentMonth] + ' ' + currentYear;
+
+        const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+        const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+        let html = '';
+        for (let i = 0; i < firstDay; i++) html += '<div class="cal-day muted"></div>';
+
+        const todayStr = formatDate(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
+
+        for (let d = 1; d <= daysInMonth; d++) {
+            const tgl = formatDate(currentYear, currentMonth, d);
+            const cls = ['cal-day'];
+            if (tgl < todayStr) cls.push('muted');
+            if (hasActiveBooking(tgl)) cls.push('has-booking');
+            if (hasAnyBlocked(tgl)) cls.push('blocked'); // Blokir full day maupun parsial tetap bertitik pink
+            if (selectedDate === tgl) cls.push('selected');
+
+            html += `<div class="${cls.join(' ')}" data-tanggal="${tgl}">${d}</div>`;
+        }
+        grid.innerHTML = html;
+    }
+
+    function renderJadwalTerpakai(tgl){
+        const panel = document.getElementById('jadwalTerpakaiList');
+        const subtitle = document.getElementById('jadwalTerpakaiSubtitle');
+        if (!panel || !subtitle) return;
+        subtitle.textContent = 'Tanggal dipilih: ' + (tgl || '-');
+
+        if (!tgl) {
+            panel.innerHTML = `<div class="text-muted small">Pilih tanggal di kalender.</div>`;
+            return;
+        }
+
+        const blockedToday = blockedSchedules.filter(b => b.tanggal === tgl);
+
+        if (blockedToday.length > 0) {
+            const fullDay = blockedToday.find(b => !b.waktu_mulai || !b.waktu_selesai);
+            if (fullDay) {
+                panel.innerHTML = `<div class="alert alert-danger py-2 mb-0">
+                    <strong>Tanggal ini diblokir penuh oleh admin.</strong><br>${fullDay.alasan || ''}
+                </div>`;
+                return;
+            }
+
+            const infoList = blockedToday.map(b =>
+                `<li>${b.waktu_mulai} – ${b.waktu_selesai} — ${b.alasan || 'Diblokir admin'}</li>`
+            ).join('');
+
+            const terisi = getJamTerisi(tgl);
+            let jamHtml = '<div class="d-flex flex-wrap gap-2 mt-2">';
+            JAM_OPERASIONAL.forEach(jam => {
+                const item = terisi.find(t => t.jam === jam);
+                jamHtml += item
+                    ? `<span class="badge bg-danger py-2 px-3" title="${item.info}">${jam} • Terisi</span>`
+                    : `<span class="badge bg-success py-2 px-3">${jam} • Kosong</span>`;
+            });
+            jamHtml += '</div>';
+
+            panel.innerHTML = `
+                <div class="alert alert-warning py-2 mb-2">
+                    <strong>Ada blokir admin pada jam berikut:</strong>
+                    <ul class="mb-0 small">${infoList}</ul>
+                </div>
+                ${jamHtml}
+            `;
+            return;
+        }
+
+        const terisi = getJamTerisi(tgl);
+        if (terisi.length === 0) {
+            panel.innerHTML = `<div class="text-muted small">Belum ada jadwal terpakai di tanggal ini. Semua jam tersedia ✅</div>`;
+            return;
+        }
+
+        let html = '<div class="d-flex flex-wrap gap-2">';
+        JAM_OPERASIONAL.forEach(jam => {
+            const item = terisi.find(t => t.jam === jam);
+            html += item
+                ? `<span class="badge bg-danger py-2 px-3" title="${item.info}">${jam} • Terisi</span>`
+                : `<span class="badge bg-success py-2 px-3">${jam} • Kosong</span>`;
+        });
+        html += '</div>';
+        html += '<div class="small text-muted mt-2">Klik tanggal lain di kalender untuk melihat jadwal.</div>';
+        panel.innerHTML = html;
+    }
+
+    function refreshWaktuOptions(){
+        const waktuSelect = document.getElementById('waktu_booking');
+        const tgl = selectedDate;
+        if (!waktuSelect) return;
+
+        const terisiSet = new Set(getJamTerisi(tgl).map(t => t.jam));
+        const blockedAll = isBlockedFullDay(tgl);
+        const currentVal = waktuSelect.value;
+
+        waktuSelect.innerHTML = '<option value="">-- Pilih Jam --</option>';
+        JAM_OPERASIONAL.forEach(jam => {
+            const opt = document.createElement('option');
+            opt.value = jam;
+            const terpakai = terisiSet.has(jam) || blockedAll;
+            opt.textContent = jam + (terpakai ? ' (Terisi)' : ' (Kosong)');
+            if (terpakai) opt.disabled = true;
+            if (currentVal === jam) opt.selected = true;
+            waktuSelect.appendChild(opt);
+        });
+    }
+
+    document.getElementById('calGrid').addEventListener('click', function (e) {
+        const el = e.target.closest('[data-tanggal]');
+        if (!el || el.classList.contains('muted')) return;
+
+        selectedDate = el.getAttribute('data-tanggal');
+        const inputTgl = document.getElementById('tanggal_booking');
+        if (inputTgl) inputTgl.value = selectedDate;
+
+        renderCalendar();
+        renderJadwalTerpakai(selectedDate);
+        refreshWaktuOptions();
+    });
+
+    document.getElementById('prevMonth').addEventListener('click', () => {
+        currentMonth--;
+        if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+        renderCalendar();
+    });
+    document.getElementById('nextMonth').addEventListener('click', () => {
+        currentMonth++;
+        if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+        renderCalendar();
+    });
+
+    document.getElementById('tanggal_booking').addEventListener('change', function () {
+        selectedDate = this.value;
+        renderCalendar();
+        renderJadwalTerpakai(selectedDate);
+        refreshWaktuOptions();
+    });
+
+    document.getElementById('waktu_booking').addEventListener('change', function () {
+        if (!selectedDate) return;
+        if (getJamTerisi(selectedDate).some(t => t.jam === this.value)) {
+            alert('Jam tersebut sudah terisi. Silakan pilih jam lain.');
+            this.value = '';
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', function () {
+        renderCalendar();
+        if (selectedDate) {
+            renderJadwalTerpakai(selectedDate);
+            refreshWaktuOptions();
+        }
     });
 </script>
 @endsection

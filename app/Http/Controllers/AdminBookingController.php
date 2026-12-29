@@ -19,7 +19,38 @@ class AdminBookingController extends Controller
         }
 
         $bookings = $query->get();
-        return view('admin.bookings.index', compact('bookings'));
+
+        // Data kalender: booking aktif
+        $bookedSchedules = Booking::with(['service', 'user'])
+            ->whereNotIn('status', ['ditolak', 'dibatalkan'])
+            ->where('tanggal_booking', '>=', now()->toDateString())
+            ->orderBy('tanggal_booking')
+            ->get()
+            ->map(function ($b) {
+                return [
+                    'tanggal' => $b->tanggal_booking,
+                    'waktu' => substr($b->waktu_booking, 0, 5),
+                    'kode' => $b->kode_booking,
+                    'pelanggan' => $b->nama_lengkap ?? optional($b->user)->name ?? '-',
+                    'layanan' => optional($b->service)->nama_layanan ?? 'Prime Studio',
+                    'status' => $b->status,
+                ];
+            });
+
+        // Data kalender: jadwal blokir
+        $blockedSchedules = BlockedSchedule::where('tanggal', '>=', now()->toDateString())
+            ->orderBy('tanggal')
+            ->get()
+            ->map(function ($bs) {
+                return [
+                    'tanggal' => $bs->tanggal,
+                    'waktu_mulai' => $bs->waktu_mulai ? substr($bs->waktu_mulai, 0, 5) : null,
+                    'waktu_selesai' => $bs->waktu_selesai ? substr($bs->waktu_selesai, 0, 5) : null,
+                    'alasan' => $bs->alasan,
+                ];
+            });
+
+        return view('admin.bookings.index', compact('bookings', 'bookedSchedules', 'blockedSchedules'));
     }
 
     public function show(Booking $booking)

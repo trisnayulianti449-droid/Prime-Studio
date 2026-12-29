@@ -1,79 +1,100 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
-@section('title', 'Blokir Jadwal - Admin Prime Studio')
+@section('title', 'Jadwal Blokir - Admin Prime Studio')
 
 @section('content')
-<div class="row g-3">
-    <div class="col-md-5">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <h4>Tambah Jadwal Blokir</h4>
-                <p class="text-muted small">Kosongkan jam mulai & selesai jika ingin memblokir seharian penuh.</p>
+<div class="panel-card">
+    <div class="eyebrow mb-1">Panel Administrator</div>
+    <h4 class="fw-bold mb-1">Jadwal Blokir</h4>
+    <p class="text-secondary small mb-4">
+        Atur tanggal atau jam yang tidak tersedia untuk booking, misalnya hari libur, maintenance, atau acara internal.
+    </p>
 
-                <form method="POST" action="{{ route('admin.blocked.store') }}">
+    @if(session('success'))
+        <div class="alert alert-success small">{{ session('success') }}</div>
+    @endif
+
+    <div class="row g-4">
+        {{-- FORM TAMBAH --}}
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                <h6 class="fw-bold mb-3">Tambah Jadwal Blokir</h6>
+                <p class="text-secondary small mb-4">
+                    Kosongkan jam mulai & selesai jika ingin memblokir seharian penuh.
+                </p>
+
+                <form action="{{ route('admin.blocked.store') }}" method="POST">
                     @csrf
+
                     <div class="mb-3">
-                        <label class="form-label">Tanggal</label>
-                        <input type="date" name="tanggal" value="{{ old('tanggal') }}" class="form-control" required>
+                        <label class="form-label fw-semibold small">Tanggal</label>
+                        <input type="date" name="tanggal" class="form-control" required>
                     </div>
-                    <div class="row">
-                        <div class="col-6 mb-3">
-                            <label class="form-label">Jam Mulai</label>
-                            <input type="time" name="waktu_mulai" value="{{ old('waktu_mulai') }}" class="form-control">
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label fw-semibold small">Jam Mulai</label>
+                            <input type="time" name="waktu_mulai" class="form-control">
                         </div>
-                        <div class="col-6 mb-3">
-                            <label class="form-label">Jam Selesai</label>
-                            <input type="time" name="waktu_selesai" value="{{ old('waktu_selesai') }}" class="form-control">
+                        <div class="col-6">
+                            <label class="form-label fw-semibold small">Jam Selesai</label>
+                            <input type="time" name="waktu_selesai" class="form-control">
                         </div>
                     </div>
+
                     <div class="mb-3">
-                        <label class="form-label">Alasan (opsional)</label>
-                        <input type="text" name="alasan" value="{{ old('alasan') }}" class="form-control" placeholder="Contoh: Maintenance alat / Libur">
+                        <label class="form-label fw-semibold small">Alasan (opsional)</label>
+                        <input type="text" name="alasan" class="form-control" placeholder="Contoh: Maintenance alat / Libur">
                     </div>
-                    <button class="btn btn-warning">Simpan Jadwal Blokir</button>
-                    <a href="{{ route('admin.dashboard') }}" class="btn btn-secondary">Kembali</a>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-teal px-4" style="background:#0d9488;color:#fff;">
+                            Simpan Jadwal Blokir
+                        </button>
+                        <a href="{{ route('admin.dashboard') }}" class="btn btn-outline-secondary">Kembali</a>
+                    </div>
                 </form>
             </div>
         </div>
-    </div>
 
-    <div class="col-md-7">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <h4>Daftar Jadwal Diblokir</h4>
+        {{-- DAFTAR BLOKIR --}}
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                <h6 class="fw-bold mb-3">Daftar Jadwal Diblokir</h6>
+
                 @if($blockedSchedules->isEmpty())
-                    <p class="text-muted mb-0">Belum ada jadwal yang diblokir.</p>
+                    <div class="text-secondary small">Belum ada jadwal yang diblokir.</div>
                 @else
                     <div class="table-responsive">
-                        <table class="table table-bordered align-middle">
-                            <thead class="table-light">
-                                <tr>
+                        <table class="table align-middle small mb-0">
+                            <thead>
+                                <tr class="text-secondary">
                                     <th>Tanggal</th>
                                     <th>Jam</th>
                                     <th>Alasan</th>
-                                    <th>Aksi</th>
+                                    <th class="text-end">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                @foreach($blockedSchedules as $bs)
-                                <tr>
-                                    <td>{{ $bs->tanggal }}</td>
-                                    <td>
-                                        @if($bs->waktu_mulai && $bs->waktu_selesai)
-                                            {{ substr($bs->waktu_mulai, 0, 5) }} – {{ substr($bs->waktu_selesai, 0, 5) }}
-                                        @else
-                                            Seharian
-                                        @endif
-                                    </td>
-                                    <td>{{ $bs->alasan ?? '-' }}</td>
-                                    <td>
-                                        <form action="{{ route('admin.blocked.destroy', $bs) }}" method="POST" onsubmit="return confirm('Hapus jadwal blokir ini?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button class="btn btn-sm btn-danger">Hapus</button>
-                                        </form>
-                                    </td>
-                                </tr>
+                                @foreach($blockedSchedules as $b)
+                                    <tr>
+                                        <td class="fw-semibold">{{ $b->tanggal }}</td>
+                                        <td>
+                                            @if($b->waktu_mulai && $b->waktu_selesai)
+                                                {{ substr($b->waktu_mulai, 0, 5) }} – {{ substr($b->waktu_selesai, 0, 5) }}
+                                            @else
+                                                <span class="badge bg-danger">Seharian</span>
+                                            @endif
+                                        </td>
+                                        <td>{{ $b->alasan ?? '-' }}</td>
+                                        <td class="text-end">
+                                            <form action="{{ route('admin.blocked.destroy', $b) }}" method="POST" onsubmit="return confirm('Hapus jadwal blokir ini?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button class="btn btn-sm btn-outline-danger">Hapus</button>
+                                            </form>
+                                        </td>
+                                    </tr>
                                 @endforeach
                             </tbody>
                         </table>
