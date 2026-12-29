@@ -1,7 +1,5 @@
 <?php
-
 namespace App\Http\Controllers;
-
 use App\Models\Booking;
 use App\Models\Payment;
 use Illuminate\Http\Request;
@@ -39,22 +37,42 @@ class PaymentController extends Controller
         $data = $request->validate([
             'metode_pembayaran' => ['required', 'in:cash,transfer'],
             'jumlah_bayar' => ['required', 'numeric', 'min:1'],
-            'bukti_transfer' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:2048'],
+            'bukti_transfer' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'mimetypes:image/jpeg,image/png,application/pdf', 'max:2048'],
         ], [
             'metode_pembayaran.required' => 'Pilih metode pembayaran.',
             'metode_pembayaran.in' => 'Metode pembayaran hanya Cash atau Transfer.',
             'jumlah_bayar.required' => 'Jumlah bayar wajib diisi.',
             'jumlah_bayar.min' => 'Jumlah bayar tidak valid.',
             'bukti_transfer.mimes' => 'Format bukti harus JPG, JPEG, PNG, atau PDF.',
+            'bukti_transfer.mimetypes' => 'File bukti transfer tidak valid. Harus berupa gambar atau PDF asli.',
             'bukti_transfer.max' => 'Ukuran file maksimal 2 MB.',
         ]);
-
+        
+        // Wajib bukti transfer untuk metode Transfer
         if ($data['metode_pembayaran'] === 'transfer' && ! $request->hasFile('bukti_transfer')) {
-            $existing = Payment::where('booking_id', $booking->id)->first();
-            if (! $existing || ! $existing->bukti_transfer_path) {
+            return back()->withInput()->withErrors([
+                'bukti_transfer' => 'Bukti transfer wajib diunggah untuk metode Transfer.'
+            ]);
+        }
+
+        // Validasi file bukti benar-benar gambar/PDF asli
+        if ($request->hasFile('bukti_transfer')) {
+            $file = $request->file('bukti_transfer');
+            $mime = $file->getMimeType();
+
+            if (! in_array($mime, ['image/jpeg', 'image/png', 'application/pdf'])) {
                 return back()->withInput()->withErrors([
-                    'bukti_transfer' => 'Bukti transfer wajib diunggah untuk metode Transfer.'
+                    'bukti_transfer' => 'File bukti transfer harus berupa gambar JPG/PNG atau PDF asli.'
                 ]);
+            }
+
+            if (in_array($mime, ['image/jpeg', 'image/png'])) {
+                $imgInfo = @getimagesize($file->getRealPath());
+                if ($imgInfo === false) {
+                    return back()->withInput()->withErrors([
+                        'bukti_transfer' => 'File gambar bukti transfer tidak valid.'
+                    ]);
+                }
             }
         }
 
@@ -92,7 +110,6 @@ class PaymentController extends Controller
 
         $booking->load(['user', 'service', 'bookingServices', 'payment']);
 
-        // Pelanggan hanya bisa melihat struk jika sudah melakukan pembayaran
         if (! $user->isAdmin() && ! $booking->payment) {
             return redirect()->route('pelanggan.booking.index')
                 ->withErrors(['struk' => 'Struk belum tersedia. Silakan lakukan pembayaran terlebih dahulu.']);

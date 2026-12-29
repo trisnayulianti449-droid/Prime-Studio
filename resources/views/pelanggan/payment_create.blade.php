@@ -32,7 +32,10 @@
         <div class="mb-4" id="buktiWrapper">
             <label class="form-label fw-semibold">Bukti Transfer (wajib untuk metode Transfer)</label>
             <input type="file" name="bukti_transfer" accept=".jpg,.jpeg,.png,.pdf" class="form-control">
-            <small class="text-secondary">Format JPG/PNG/PDF, maks. 2 MB.</small>
+            <small class="text-secondary d-block mt-1">
+                Format JPG/PNG/PDF, maks. 2 MB. <strong>Unggah screenshot bukti transfer asli</strong>
+                (terlihat nominal, tujuan, dan status berhasil). Bukti yang tidak valid akan ditolak admin.
+            </small>
         </div>
 
         <div class="d-flex flex-wrap gap-2">
