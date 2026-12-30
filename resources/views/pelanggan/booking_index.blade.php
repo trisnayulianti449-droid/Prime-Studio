@@ -67,16 +67,15 @@
                                 <span class="badge bg-{{ $b->payment->status_pembayaran === 'terverifikasi' ? 'success' : ($b->payment->status_pembayaran === 'ditolak' ? 'danger' : 'warning text-dark') }}">
                                     {{ ucfirst($b->payment->status_pembayaran) }}
                                 </span>
-                                @if($b->payment->bukti_transfer_path)
-                                    <br><a href="{{ route('payments.bukti', $b->payment) }}" target="_blank" class="small">Lihat Bukti</a>
-                                @endif
                             @else
                                 <span class="text-secondary small">Belum ada</span>
                             @endif
                         </td>
-                        <td style="min-width: 190px;">
-                            @if($b->payment)
+                        <td style="min-width: 200px;">
+                            @if($b->payment && $b->payment->status_pembayaran === 'terverifikasi')
                                 <a href="{{ route('pelanggan.booking.receipt', $b) }}" class="btn btn-sm btn-outline-dark rounded-3 mb-1">Struk</a>
+                            @elseif($b->payment && $b->payment->status_pembayaran === 'menunggu')
+                                <span class="badge bg-warning text-dark mb-1">Menunggu Konfirmasi</span>
                             @endif
 
                             @if(in_array($b->status, ['disetujui', 'dikonfirmasi']) && (! $b->payment || $b->payment->status_pembayaran === 'ditolak'))

@@ -77,13 +77,13 @@
             <ul class="mb-0 small">
                 @foreach($blockedSchedules as $bs)
                     <li>
-                        {{ $bs->tanggal }}
-                        @if($bs->waktu_mulai && $bs->waktu_selesai)
-                            ({{ substr($bs->waktu_mulai, 0, 5) }} – {{ substr($bs->waktu_selesai, 0, 5) }})
+                        {{ $bs['tanggal'] }}
+                        @if(! empty($bs['waktu_mulai']) && ! empty($bs['waktu_selesai']))
+                            ({{ substr($bs['waktu_mulai'], 0, 5) }} – {{ substr($bs['waktu_selesai'], 0, 5) }})
                         @else
                             (Seharian)
                         @endif
-                        — {{ $bs->alasan ?? 'Tanpa alasan' }}
+                        — {{ $bs['alasan'] ?? 'Tanpa alasan' }}
                     </li>
                 @endforeach
             </ul>

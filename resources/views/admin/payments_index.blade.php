@@ -85,11 +85,13 @@
                         @endif
 
                         @if($p->status_pembayaran === 'menunggu')
-                            <form action="{{ route('admin.payments.confirm', $p) }}" method="POST" class="d-inline">
+                            <form action="{{ route('admin.payments.confirm', $p) }}" method="POST" class="d-inline"
+                                  onsubmit="return confirm('Pastikan Anda sudah membuka dan memeriksa bukti transfer. Konfirmasi pembayaran ini?')">
                                 @csrf
                                 <button class="btn btn-sm btn-success mb-1">Konfirmasi</button>
                             </form>
-                            <form action="{{ route('admin.payments.reject', $p) }}" method="POST" class="d-inline">
+                            <form action="{{ route('admin.payments.reject', $p) }}" method="POST" class="d-inline"
+                                  onsubmit="return confirm('Tolak bukti pembayaran ini?')">
                                 @csrf
                                 <button class="btn btn-sm btn-danger mb-1">Tolak</button>
                             </form>

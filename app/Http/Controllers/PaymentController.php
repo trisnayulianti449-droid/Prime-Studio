@@ -1,5 +1,7 @@
 <?php
+
 namespace App\Http\Controllers;
+
 use App\Models\Booking;
 use App\Models\Payment;
 use Illuminate\Http\Request;
@@ -47,15 +49,13 @@ class PaymentController extends Controller
             'bukti_transfer.mimetypes' => 'File bukti transfer tidak valid. Harus berupa gambar atau PDF asli.',
             'bukti_transfer.max' => 'Ukuran file maksimal 2 MB.',
         ]);
-        
-        // Wajib bukti transfer untuk metode Transfer
+
         if ($data['metode_pembayaran'] === 'transfer' && ! $request->hasFile('bukti_transfer')) {
             return back()->withInput()->withErrors([
                 'bukti_transfer' => 'Bukti transfer wajib diunggah untuk metode Transfer.'
             ]);
         }
 
-        // Validasi file bukti benar-benar gambar/PDF asli
         if ($request->hasFile('bukti_transfer')) {
             $file = $request->file('bukti_transfer');
             $mime = $file->getMimeType();
@@ -67,8 +67,7 @@ class PaymentController extends Controller
             }
 
             if (in_array($mime, ['image/jpeg', 'image/png'])) {
-                $imgInfo = @getimagesize($file->getRealPath());
-                if ($imgInfo === false) {
+                if (@getimagesize($file->getRealPath()) === false) {
                     return back()->withInput()->withErrors([
                         'bukti_transfer' => 'File gambar bukti transfer tidak valid.'
                     ]);
@@ -96,8 +95,8 @@ class PaymentController extends Controller
             ]
         );
 
-        return redirect()->route('pelanggan.booking.receipt', $booking)
-            ->with('success', 'Data pembayaran tersimpan. Berikut struk Anda.');
+        return redirect()->route('pelanggan.booking.index')
+            ->with('success', 'Bukti pembayaran berhasil diunggah. Silakan tunggu konfirmasi admin. Struk dapat diakses setelah pembayaran diverifikasi.');
     }
 
     public function receipt(Booking $booking)
@@ -110,9 +109,16 @@ class PaymentController extends Controller
 
         $booking->load(['user', 'service', 'bookingServices', 'payment']);
 
-        if (! $user->isAdmin() && ! $booking->payment) {
-            return redirect()->route('pelanggan.booking.index')
-                ->withErrors(['struk' => 'Struk belum tersedia. Silakan lakukan pembayaran terlebih dahulu.']);
+        if (! $user->isAdmin()) {
+            if (! $booking->payment) {
+                return redirect()->route('pelanggan.booking.index')
+                    ->withErrors(['struk' => 'Struk belum tersedia. Silakan lakukan pembayaran terlebih dahulu.']);
+            }
+
+            if ($booking->payment->status_pembayaran !== 'terverifikasi') {
+                return redirect()->route('pelanggan.booking.index')
+                    ->withErrors(['struk' => 'Struk belum tersedia. Menunggu konfirmasi admin.']);
+            }
         }
 
         return view('pelanggan.receipt', compact('booking'));
@@ -130,6 +136,12 @@ class PaymentController extends Controller
             abort(404, 'File bukti pembayaran tidak ditemukan.');
         }
 
-        return Storage::disk('local')->response($payment->bukti_transfer_path);
+        $path = $payment->bukti_transfer_path;
+        $mime = Storage::disk('local')->mimeType($path);
+
+        return response()->file(Storage::disk('local')->path($path), [
+            'Content-Type' => $mime,
+            'Content-Disposition' => 'inline; filename="' . basename($path) . '"',
+        ]);
     }
 }

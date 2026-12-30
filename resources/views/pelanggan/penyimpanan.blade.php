@@ -101,13 +101,15 @@
                         </button>
                     @endif
 
-                    @if($b->payment)
+                    @if($b->payment && $b->payment->status_pembayaran === 'terverifikasi')
                         <a href="{{ route('pelanggan.booking.receipt', $b) }}" class="btn-outline-pill">
                             <i class="bi bi-receipt"></i> Buka Struk
                         </a>
                         <a href="{{ route('pelanggan.booking.receipt', ['booking' => $b, 'auto_print' => 1]) }}" class="btn-outline-pill" target="_blank">
                             <i class="bi bi-file-earmark-pdf"></i> Unduh Struk
                         </a>
+                    @elseif($b->payment && $b->payment->status_pembayaran === 'menunggu')
+                        <span class="badge bg-warning text-dark">Menunggu Konfirmasi Admin</span>
                     @endif
                 </div>
             </div>
