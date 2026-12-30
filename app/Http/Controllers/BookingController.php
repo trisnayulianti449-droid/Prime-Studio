@@ -6,12 +6,11 @@ use App\Models\BlockedSchedule;
 use App\Models\Booking;
 use App\Models\Layanan;
 use App\Models\Service;
+use App\Models\User;
 use App\Notifications\BookingStatusNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 
 class BookingController extends Controller
 {
@@ -20,7 +19,7 @@ class BookingController extends Controller
         $fallback = 'images/prime-studio.jpeg';
 
         $items = [
-            ['title' => 'Prewedding Elegan', 'category' => 'Prewedding', 'image' => 'images/preweding.jpeg'],
+            ['title' => 'Prewedding Elegan', 'category' => 'Prewedding', 'image' => 'images/prewedding.jpeg'],
             ['title' => 'Wisuda Bahagia', 'category' => 'Wisuda', 'image' => 'images/wisuda.jpeg'],
             ['title' => 'Maternity Hangat', 'category' => 'Maternity', 'image' => 'images/maternity.jpeg'],
             ['title' => 'Keluarga Ceria', 'category' => 'Keluarga', 'image' => 'images/keluarga.jpeg'],
@@ -33,7 +32,6 @@ class BookingController extends Controller
                 $item['image'] = $fallback;
             }
         }
-        unset($item);
 
         return $items;
     }
@@ -48,12 +46,12 @@ class BookingController extends Controller
         $totalBooking = $bookings->count();
 
         $bookingDisetujui = $bookings->filter(function ($b) {
-            return in_array($b->status, ['disetujui', 'dikonfirmasi', 'diproses', 'foto_siap', 'selesai'], true);
+            return in_array($b->status, ['disetujui', 'dikonfirmasi', 'diproses', 'foto_siap', 'selesai']);
         })->count();
 
         $fotoSelesai = $bookings->filter(function ($b) {
-            return in_array($b->status, ['foto_siap', 'selesai'], true)
-                || in_array($b->status_edit, ['selesai', 'siap_diunduh'], true);
+            return in_array($b->status, ['foto_siap', 'selesai'])
+                || in_array($b->status_edit, ['selesai', 'siap_diunduh']);
         })->count();
 
         $portfolio = $this->portfolioItems();
@@ -106,21 +104,19 @@ class BookingController extends Controller
             ? $allServices->where('nama_layanan', $selectedLayanan)->values()
             : collect();
 
-        // Jadwal diblokir admin
         $blockedSchedules = BlockedSchedule::where('tanggal', '>=', now()->toDateString())
             ->orderBy('tanggal')
             ->get()
-            ->map(function ($b) {
+            ->map(function ($bs) {
                 return [
-                    'tanggal'       => $b->tanggal,
-                    'waktu_mulai'   => $b->waktu_mulai ? substr($b->waktu_mulai, 0, 5) : null,
-                    'waktu_selesai' => $b->waktu_selesai ? substr($b->waktu_selesai, 0, 5) : null,
-                    'alasan'        => $b->alasan,
+                    'tanggal' => $bs->tanggal,
+                    'waktu_mulai' => $bs->waktu_mulai ? substr($bs->waktu_mulai, 0, 5) : null,
+                    'waktu_selesai' => $bs->waktu_selesai ? substr($bs->waktu_selesai, 0, 5) : null,
+                    'alasan' => $bs->alasan,
                 ];
             })
             ->values();
 
-        // Jadwal sudah dibooking pelanggan lain
         $bookedSchedules = Booking::with(['service'])
             ->whereNotIn('status', ['ditolak', 'dibatalkan'])
             ->where('tanggal_booking', '>=', now()->toDateString())
@@ -129,8 +125,8 @@ class BookingController extends Controller
             ->map(function ($b) {
                 return [
                     'tanggal' => $b->tanggal_booking,
-                    'waktu'   => substr($b->waktu_booking, 0, 5),
-                    'kode'    => $b->kode_booking,
+                    'waktu' => substr($b->waktu_booking, 0, 5),
+                    'kode' => $b->kode_booking,
                     'layanan' => optional($b->service)->nama_layanan ?? 'Prime Studio',
                 ];
             })
@@ -160,11 +156,8 @@ class BookingController extends Controller
             'waktu_booking' => ['required', 'date_format:H:i'],
             'metode_pembayaran_pilihan' => ['required', 'in:transfer,cash'],
             'paket' => ['required', 'array', 'min:1'],
-            'paket.*.service_id' => [
-                'required',
-                Rule::exists('services', 'id')->where('is_active', true),
-            ],
-            'paket.*.jumlah' => ['required', 'integer', 'min:1', 'max:99'],
+            'paket.*.service_id' => ['required', 'exists:services,id'],
+            'paket.*.jumlah' => ['required', 'integer', 'min:1'],
             'paket.*.opsi_background' => ['required', 'in:standar,tambah_bg,custom_bg'],
             'paket.*.catatan_background' => ['nullable', 'string', 'max:255'],
         ], [
@@ -180,47 +173,34 @@ class BookingController extends Controller
             'metode_pembayaran_pilihan.in' => 'Metode pembayaran hanya Cash atau Transfer.',
             'paket.required' => 'Pilih minimal satu paket foto.',
             'paket.min' => 'Pilih minimal satu paket foto.',
-            'paket.*.service_id.exists' => 'Paket yang dipilih tidak tersedia atau sudah nonaktif.',
         ]);
-
-        $waktuBooking = $data['waktu_booking'] . ':00';
-        $waktuHm = substr($waktuBooking, 0, 5);
 
         $blocked = BlockedSchedule::where('tanggal', $data['tanggal_booking'])->get();
         foreach ($blocked as $b) {
             if (! $b->waktu_mulai || ! $b->waktu_selesai) {
-                return back()->withInput()->withErrors([
-                    'tanggal_booking' => 'Tanggal tersebut diblokir oleh admin. Alasan: ' . ($b->alasan ?? '-'),
-                ]);
+                return back()->withInput()->withErrors(['tanggal_booking' => 'Tanggal tersebut diblokir oleh admin. Alasan: ' . ($b->alasan ?? '-')]);
             }
-            $mulai = substr($b->waktu_mulai, 0, 5);
-            $selesai = substr($b->waktu_selesai, 0, 5);
-            if ($waktuHm >= $mulai && $waktuHm <= $selesai) {
-                return back()->withInput()->withErrors([
-                    'waktu_booking' => 'Jam tersebut diblokir oleh admin. Alasan: ' . ($b->alasan ?? '-'),
-                ]);
+            if ($data['waktu_booking'] >= substr($b->waktu_mulai, 0, 5) && $data['waktu_booking'] <= substr($b->waktu_selesai, 0, 5)) {
+                return back()->withInput()->withErrors(['waktu_booking' => 'Jam tersebut diblokir oleh admin. Alasan: ' . ($b->alasan ?? '-')]);
             }
         }
 
-        $serviceIds = collect($data['paket'])->pluck('service_id')->unique();
-        $services = Service::whereIn('id', $serviceIds)
-            ->where('is_active', true)
-            ->get()
-            ->keyBy('id');
+        $bentrok = Booking::where('tanggal_booking', $data['tanggal_booking'])
+            ->where('waktu_booking', $data['waktu_booking'] . ':00')
+            ->whereNotIn('status', ['ditolak', 'dibatalkan'])
+            ->exists();
 
-        if ($services->count() !== $serviceIds->count()) {
-            return back()->withInput()->withErrors([
-                'paket' => 'Ada paket yang tidak tersedia atau sudah nonaktif. Silakan pilih ulang.',
-            ]);
+        if ($bentrok) {
+            return back()->withInput()->withErrors(['waktu_booking' => 'Jadwal pada tanggal dan jam tersebut sudah dibooking. Silakan pilih waktu lain.']);
         }
 
         $total = 0;
         $items = [];
 
         foreach ($data['paket'] as $p) {
-            $service = $services[$p['service_id']];
+            $service = Service::findOrFail($p['service_id']);
             $jumlah = (int) $p['jumlah'];
-            $biayaBg = in_array($p['opsi_background'], ['tambah_bg', 'custom_bg'], true) ? 50000 : 0;
+            $biayaBg = in_array($p['opsi_background'], ['tambah_bg', 'custom_bg']) ? 50000 : 0;
             $subtotal = ($service->harga + $biayaBg) * $jumlah;
             $total += $subtotal;
 
@@ -237,67 +217,54 @@ class BookingController extends Controller
         }
 
         $firstServiceId = $items[0]['service_id'];
+
+        do {
+            $kode = 'PS-' . date('Ymd') . '-' . strtoupper(Str::random(4));
+        } while (Booking::where('kode_booking', $kode)->exists());
+
         $ringkasanCatatanBg = collect($items)->pluck('catatan_background')->filter()->implode(' | ');
 
-        try {
-            $booking = DB::transaction(function () use (
-                $data, $waktuBooking, $items, $firstServiceId, $total, $ringkasanCatatanBg
-            ) {
-                $bentrok = Booking::where('tanggal_booking', $data['tanggal_booking'])
-                    ->where('waktu_booking', $waktuBooking)
-                    ->whereNotIn('status', ['ditolak', 'dibatalkan'])
-                    ->lockForUpdate()
-                    ->exists();
+        $booking = Booking::create([
+            'user_id' => Auth::id(),
+            'service_id' => $firstServiceId,
+            'nama_lengkap' => $data['nama_lengkap'],
+            'no_whatsapp' => $data['no_whatsapp'],
+            'email_pelanggan' => $data['email_pelanggan'],
+            'kode_booking' => $kode,
+            'tanggal_booking' => $data['tanggal_booking'],
+            'waktu_booking' => $data['waktu_booking'] . ':00',
+            'sumber_booking' => 'online',
+            'status' => 'menunggu',
+            'catatan_background' => $ringkasanCatatanBg ?: null,
+            'total_transaksi' => $total,
+            'status_transaksi' => 'belum_bayar',
+            'metode_pembayaran_pilihan' => $data['metode_pembayaran_pilihan'],
+            'metode_penyerahan' => null,
+            'alamat_penyerahan' => null,
+            'status_edit' => 'belum_dikerjakan',
+            'status_editing' => 'belum_dikerjakan',
+        ]);
 
-                if ($bentrok) {
-                    throw new \RuntimeException('BENTROK_JADWAL');
-                }
-
-                do {
-                    $kode = 'PS-' . date('Ymd') . '-' . strtoupper(Str::random(4));
-                } while (Booking::where('kode_booking', $kode)->exists());
-
-                $booking = Booking::create([
-                    'user_id' => Auth::id(),
-                    'service_id' => $firstServiceId,
-                    'nama_lengkap' => $data['nama_lengkap'],
-                    'no_whatsapp' => $data['no_whatsapp'],
-                    'email_pelanggan' => $data['email_pelanggan'],
-                    'kode_booking' => $kode,
-                    'tanggal_booking' => $data['tanggal_booking'],
-                    'waktu_booking' => $waktuBooking,
-                    'sumber_booking' => 'online',
-                    'status' => 'menunggu',
-                    'catatan_background' => $ringkasanCatatanBg ?: null,
-                    'total_transaksi' => $total,
-                    'status_transaksi' => 'belum_bayar',
-                    'metode_pembayaran_pilihan' => $data['metode_pembayaran_pilihan'],
-                    'metode_penyerahan' => null,
-                    'alamat_penyerahan' => null,
-                    'status_edit' => 'belum_dikerjakan',
-                    'status_editing' => 'belum_dikerjakan',
-                ]);
-
-                foreach ($items as $item) {
-                    $booking->bookingServices()->create($item);
-                }
-
-                return $booking;
-            });
-        } catch (\RuntimeException $e) {
-            if ($e->getMessage() === 'BENTROK_JADWAL') {
-                return back()->withInput()->withErrors([
-                    'waktu_booking' => 'Jadwal pada tanggal dan jam tersebut sudah dibooking. Silakan pilih waktu lain.',
-                ]);
-            }
-            throw $e;
+        foreach ($items as $item) {
+            $booking->bookingServices()->create($item);
         }
 
+        // Notifikasi ke pelanggan
         if ($booking->user) {
             $booking->user->notify(new BookingStatusNotification(
                 $booking,
                 'Booking Berhasil Dibuat',
-                'Booking Anda dengan kode ' . $booking->kode_booking . ' berhasil dibuat dan menunggu persetujuan admin.'
+                'Booking Anda dengan kode ' . $booking->kode_booking . ' pada ' . $booking->tanggal_booking . ' pukul ' . substr($booking->waktu_booking, 0, 5) . ' berhasil dibuat dan menunggu persetujuan admin.'
+            ));
+        }
+
+        // Notifikasi ke semua admin
+        $admins = User::where('role', 'admin')->get();
+        foreach ($admins as $admin) {
+            $admin->notify(new BookingStatusNotification(
+                $booking,
+                'Booking Baru Masuk',
+                'Booking baru dari ' . $booking->nama_lengkap . ' (' . $booking->kode_booking . ') pada ' . $booking->tanggal_booking . ' pukul ' . substr($booking->waktu_booking, 0, 5) . ' menunggu persetujuan.'
             ));
         }
 
@@ -342,10 +309,8 @@ class BookingController extends Controller
             abort(403, 'Akses ditolak.');
         }
 
-        if (! in_array($booking->status, ['disetujui', 'dikonfirmasi', 'diproses', 'foto_siap', 'selesai'], true)) {
-            return back()->withErrors([
-                'penyerahan' => 'Metode penyerahan hanya dapat ditentukan setelah booking disetujui.',
-            ]);
+        if (! in_array($booking->status, ['disetujui', 'dikonfirmasi', 'diproses', 'foto_siap', 'selesai'])) {
+            return back()->withErrors(['penyerahan' => 'Metode penyerahan hanya dapat ditentukan setelah booking disetujui.']);
         }
 
         $data = $request->validate([
@@ -356,16 +321,12 @@ class BookingController extends Controller
         ]);
 
         if ($data['metode_penyerahan'] === 'kirim_grab' && empty($data['alamat_penyerahan'])) {
-            return back()->withInput()->withErrors([
-                'alamat_penyerahan' => 'Alamat pengiriman wajib diisi jika memilih Kirim via Grab.',
-            ]);
+            return back()->withInput()->withErrors(['alamat_penyerahan' => 'Alamat pengiriman wajib diisi jika memilih Kirim via Grab.']);
         }
 
         $booking->update([
             'metode_penyerahan' => $data['metode_penyerahan'],
-            'alamat_penyerahan' => $data['metode_penyerahan'] === 'kirim_grab'
-                ? $data['alamat_penyerahan']
-                : null,
+            'alamat_penyerahan' => $data['metode_penyerahan'] === 'kirim_grab' ? $data['alamat_penyerahan'] : null,
         ]);
 
         return back()->with('success', 'Metode penyerahan berhasil disimpan.');

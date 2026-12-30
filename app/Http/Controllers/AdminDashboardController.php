@@ -5,13 +5,12 @@ namespace App\Http\Controllers;
 use App\Models\Booking;
 use App\Models\Payment;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 
 class AdminDashboardController extends Controller
 {
     public function index()
     {
-        // Ringkasan Operasional
         $totalBooking = Booking::count();
         $menunggu = Booking::where('status', 'menunggu')->count();
         $disetujui = Booking::whereIn('status', ['disetujui', 'dikonfirmasi'])->count();
@@ -19,7 +18,6 @@ class AdminDashboardController extends Controller
         $fotoDiproses = Booking::where('status', 'diproses')->orWhere('status_edit', 'sedang_diedit')->count();
         $fotoSelesai = Booking::whereIn('status', ['foto_siap', 'selesai'])->orWhereIn('status_edit', ['selesai', 'siap_diunduh'])->count();
 
-        // Ringkasan Keuangan (hanya pembayaran terverifikasi/lunas)
         $paidQuery = Payment::where('status_pembayaran', 'terverifikasi');
         $totalPemasukan = (clone $paidQuery)->sum('jumlah_bayar');
         $pemasukanHariIni = (clone $paidQuery)->whereDate('tanggal_pembayaran', Carbon::today())->sum('jumlah_bayar');
@@ -28,7 +26,6 @@ class AdminDashboardController extends Controller
         $trxBerhasil = (clone $paidQuery)->count();
         $trxBelumBayar = Booking::where('status_transaksi', 'belum_bayar')->orWhereDoesntHave('payment')->count();
 
-        // Data Grafik 7 hari terakhir & 6 bulan terakhir
         $dailyLabels = [];
         $dailyData = [];
         for ($i = 6; $i >= 0; $i--) {
@@ -49,7 +46,6 @@ class AdminDashboardController extends Controller
                 ->sum('jumlah_bayar');
         }
 
-        // Aktivitas Terbaru
         $recentBookings = Booking::with(['user', 'service'])->latest()->take(5)->get();
         $recentPayments = Payment::with(['booking.user'])->latest()->take(5)->get();
 
@@ -63,10 +59,18 @@ class AdminDashboardController extends Controller
 
     public function notifications()
     {
-        $pendingBookings = Booking::with('user')->where('status', 'menunggu')->latest()->get();
-        $pendingPayments = Payment::with('booking.user')->where('status_pembayaran', 'menunggu')->latest()->get();
-        $recentPhotos = Booking::with('user')->whereIn('status', ['foto_siap', 'selesai'])->latest()->take(5)->get();
+        $pendingBookings = Booking::with(['user', 'service', 'bookingServices'])
+            ->where('status', 'menunggu')
+            ->latest()
+            ->get();
 
-        return view('admin.notifications', compact('pendingBookings', 'pendingPayments', 'recentPhotos'));
+        $pendingPayments = Payment::with(['booking.user'])
+            ->where('status_pembayaran', 'menunggu')
+            ->latest()
+            ->get();
+
+        $adminNotifications = Auth::user()->notifications()->latest()->take(20)->get();
+
+        return view('admin.notifications', compact('pendingBookings', 'pendingPayments', 'adminNotifications'));
     }
 }

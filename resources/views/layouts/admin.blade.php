@@ -110,7 +110,8 @@
 @php
     $pendingBookingsCount = \App\Models\Booking::where('status', 'menunggu')->count();
     $pendingPaymentsCount = \App\Models\Payment::where('status_pembayaran', 'menunggu')->count();
-    $adminNotifCount = $pendingBookingsCount + $pendingPaymentsCount;
+    $unreadNotifCount = Auth::user()->unreadNotifications->count();
+    $adminNotifCount = $pendingBookingsCount + $pendingPaymentsCount + $unreadNotifCount;
 @endphp
 
 <div class="app-wrapper">
@@ -118,8 +119,8 @@
 
     <aside class="sidebar" id="sidebar">
         <a href="{{ route('admin.dashboard') }}" class="sidebar-brand">
-            <img src="{{ asset('images/logo-prime.jpeg') }}" alt="Logo Prime Studio"
-                 onerror="this.onerror=null;this.src='{{ asset('images/prime-studio.jpg') }}';">
+            <img src="{{ asset('images/logo2.jpeg') }}" alt="Logo Prime Studio"
+                 onerror="this.onerror=null;this.src='{{ asset('images/prime-studio.jpeg') }}';">
             <div class="brand-text">
                 <span class="brand-name">Prime Studio</span>
                 <span class="brand-sub">Admin Panel</span>
@@ -184,8 +185,8 @@
                     </div>
                     <a href="{{ route('admin.notifications.index') }}" class="btn btn-sm btn-light border position-relative" title="Notifikasi Admin">
                         <i class="bi bi-bell" style="color:var(--blue-accent);"></i>
-                        @if($adminNotifCount > 0)
-                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">{{ $adminNotifCount }}</span>
+                        @if($unreadNotifCount > 0)
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">{{ $unreadNotifCount }}</span>
                         @endif
                     </a>
                 </div>
@@ -209,8 +210,8 @@
             <div class="d-flex align-items-center gap-2">
                 <a href="{{ route('admin.notifications.index') }}" class="btn btn-sm btn-light border position-relative">
                     <i class="bi bi-bell me-1"></i> Notifikasi
-                    @if($adminNotifCount > 0)
-                        <span class="badge bg-danger ms-1">{{ $adminNotifCount }}</span>
+                    @if($unreadNotifCount > 0)
+                        <span class="badge bg-danger ms-1">{{ $unreadNotifCount }}</span>
                     @endif
                 </a>
                 <span class="badge bg-dark px-3 py-2">{{ Auth::user()->name }} (Admin)</span>
@@ -220,8 +221,8 @@
         <div class="topbar-mobile">
             <button class="btn btn-outline-secondary btn-sm" onclick="toggleSidebar()"><i class="bi bi-list fs-5"></i></button>
             <a href="{{ route('admin.dashboard') }}" class="fw-bold text-dark text-decoration-none d-flex align-items-center gap-2">
-                <img src="{{ asset('images/logo-prime.png') }}" alt="Logo" style="height: 26px;"
-                     onerror="this.onerror=null;this.src='{{ asset('images/prime-studio.jpg') }}';">
+                <img src="{{ asset('images/logo2.jpeg') }}" alt="Logo" style="height: 26px;"
+                     onerror="this.onerror=null;this.src='{{ asset('images/prime-studio.jpeg') }}';">
                 <span>Prime Admin</span>
             </a>
             <span class="badge bg-primary">Admin</span>
