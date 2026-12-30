@@ -17,7 +17,13 @@
     <div class="table-responsive">
         <table class="table table-bordered align-middle small">
             <thead class="table-light">
-                <tr><th>Kode Booking</th><th>Pelanggan</th><th>Total</th><th>Status</th><th>Catat Cash</th></tr>
+                <tr>
+                    <th>Kode Booking</th>
+                    <th>Pelanggan</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Catat Cash</th>
+                </tr>
             </thead>
             <tbody>
                 @foreach($unpaidBookings as $b)
@@ -46,7 +52,15 @@
     <div class="table-responsive">
         <table class="table table-bordered align-middle small">
             <thead class="table-light">
-                <tr><th>No Nota</th><th>Kode Booking</th><th>Pelanggan</th><th>Metode</th><th>Jumlah</th><th>Status</th><th>Aksi</th></tr>
+                <tr>
+                    <th>No Nota</th>
+                    <th>Kode Booking</th>
+                    <th>Pelanggan</th>
+                    <th>Metode</th>
+                    <th>Jumlah</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                </tr>
             </thead>
             <tbody>
                 @forelse($payments as $p)
@@ -61,21 +75,37 @@
                             {{ ucfirst($p->status_pembayaran) }}
                         </span>
                     </td>
-                    <td>
+                    <td style="min-width: 260px;">
                         @if($p->bukti_transfer_path)
-                            <a href="{{ route('payments.bukti', $p) }}" target="_blank" class="btn btn-sm btn-outline-dark">Bukti</a>
+                            <a href="{{ route('payments.bukti', $p) }}" target="_blank" class="btn btn-sm btn-outline-dark mb-1">
+                                <i class="bi bi-file-earmark-image"></i> Lihat Bukti
+                            </a>
+                        @else
+                            <span class="text-secondary small d-block mb-1">Tidak ada bukti</span>
                         @endif
+
                         @if($p->status_pembayaran === 'menunggu')
-                            <form action="{{ route('admin.payments.confirm', $p) }}" method="POST" class="d-inline">@csrf <button class="btn btn-sm btn-success">Konfirmasi</button></form>
-                            <form action="{{ route('admin.payments.reject', $p) }}" method="POST" class="d-inline">@csrf <button class="btn btn-sm btn-danger">Tolak</button></form>
+                            <form action="{{ route('admin.payments.confirm', $p) }}" method="POST" class="d-inline">
+                                @csrf
+                                <button class="btn btn-sm btn-success mb-1">Konfirmasi</button>
+                            </form>
+                            <form action="{{ route('admin.payments.reject', $p) }}" method="POST" class="d-inline">
+                                @csrf
+                                <button class="btn btn-sm btn-danger mb-1">Tolak</button>
+                            </form>
                         @endif
+
                         @if($p->booking)
-                            <a href="{{ route('pelanggan.booking.receipt', $p->booking) }}" target="_blank" class="btn btn-sm btn-outline-secondary">Struk</a>
+                            <a href="{{ route('pelanggan.booking.receipt', $p->booking) }}" target="_blank" class="btn btn-sm btn-outline-secondary mb-1">
+                                <i class="bi bi-receipt"></i> Struk
+                            </a>
                         @endif
                     </td>
                 </tr>
                 @empty
-                <tr><td colspan="7" class="text-center text-secondary">Belum ada data pembayaran.</td></tr>
+                <tr>
+                    <td colspan="7" class="text-center text-secondary">Belum ada data pembayaran.</td>
+                </tr>
                 @endforelse
             </tbody>
         </table>
